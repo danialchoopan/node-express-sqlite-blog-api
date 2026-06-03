@@ -1,14 +1,28 @@
-# Simple User & Post API
+# Simple User & Post Blog (Web UI & REST API)
 
-A lightweight REST API to manage users and their posts using Node.js, Express, and SQLite. Data persists in a local SQLite file with no external database required.
+یک پروژه ساده وبلاگ شامل بک‌آند REST API، رابط کاربری وب (Web UI) مدرن و پایگاه داده محلی SQLite.
 
 ## Features
 
-- Create and list users
-- Create posts associated with a user
-- List all posts by a specific user
-- Data stored in `database.sqlite`
-- Input validation and error handling
+- **Web UI:** رابط کاربری تمیز و مدرن با استفاده از Tailwind CSS.
+- **REST API:** مستندات کامل برای مدیریت کاربران و پست‌ها.
+- **Data Seeding:** اسکریپت آماده برای پر کردن دیتابیس با داده‌های اولیه خلاقانه.
+- **Local Database:** استفاده از SQLite برای ذخیره‌سازی داده‌ها بدون نیاز به تنظیمات پیچیده.
+- **RTL Support:** پشتیبانی کامل از زبان فارسی و چیدمان راست‌به‌چپ.
+
+## UI Screenshots
+
+### صفحه اصلی (لیست پست‌ها)
+![Main Page](./screenshots/main.png)
+
+### لیست نویسندگان
+![Authors Page](./screenshots/authors.png)
+
+### پست‌های اختصاصی یک کاربر
+![User Posts](./screenshots/user-posts.png)
+
+### فرم ثبت پست جدید
+![Create Post](./screenshots/create-post.png)
 
 ## Getting Started
 
@@ -18,6 +32,28 @@ A lightweight REST API to manage users and their posts using Node.js, Express, a
 
 ### Installation
 
+۱. نصب وابستگی‌ها:
 ```bash
 npm install
+```
+
+۲. آماده‌سازی دیتابیس و داده‌های اولیه (Seeding):
+```bash
+node seed.js
+```
+
+۳. اجرای سرور:
+```bash
 npm start
+```
+سرور در آدرس `http://localhost:3000` در دسترس خواهد بود.
+
+## API Documentation
+برای مشاهده جزئیات فنی APIها، فایل [readmeapi.md](./readmeapi.md) را مطالعه کنید.
+
+## Folder Structure
+- `public/`: فایل‌های فرانت‌آند (HTML/JS)
+- `server.js`: کدهای بک‌آند و سرور Express
+- `seed.js`: اسکریپت مقداردهی اولیه دیتابیس
+- `database.sqlite`: فایل دیتابیس (پس از اولین اجرا ایجاد می‌شود)
+- `screenshots/`: تصاویر رابط کاربری

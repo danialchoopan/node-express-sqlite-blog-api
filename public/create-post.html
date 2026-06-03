@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وبلاگ ساده - پست جدید</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap');
+        body { font-family: 'Vazirmatn', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-lg mb-8">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7 space-x-reverse">
+                    <a href="/" class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-500 text-lg">وبلاگ ساده</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-3 space-x-reverse">
+                        <a href="/" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">صفحه اصلی</a>
+                        <a href="/authors.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">نویسندگان</a>
+                        <a href="/create-user.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">ثبت‌نام کاربر</a>
+                        <a href="/create-post.html" class="py-4 px-2 text-blue-500 border-b-4 border-blue-500 font-semibold">پست جدید</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-md mx-auto bg-white p-8 rounded-lg shadow-md">
+        <h1 class="text-2xl font-bold mb-6 text-center text-gray-800">ثبت پست جدید</h1>
+        <form id="create-post-form">
+            <div class="mb-4">
+                <label for="userId" class="block text-gray-700 font-bold mb-2">انتخاب نویسنده:</label>
+                <select id="userId" name="userId" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <option value="">انتخاب کنید...</option>
+                </select>
+            </div>
+            <div class="mb-4">
+                <label for="title" class="block text-gray-700 font-bold mb-2">عنوان:</label>
+                <input type="text" id="title" name="title" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+            <div class="mb-6">
+                <label for="content" class="block text-gray-700 font-bold mb-2">محتوا:</label>
+                <textarea id="content" name="content" required rows="5" class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+            </div>
+            <button type="submit" class="w-full bg-blue-500 text-white font-bold py-2 px-4 rounded-lg hover:bg-blue-600 transition duration-300">انتشار پست</button>
+        </form>
+        <div id="message" class="mt-4 text-center hidden"></div>
+    </div>
+
+    <script>
+        async function loadAuthors() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                const select = document.getElementById('userId');
+                users.forEach(user => {
+                    const option = document.createElement('option');
+                    option.value = user.id;
+                    option.textContent = user.name;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading authors:', error);
+            }
+        }
+
+        document.getElementById('create-post-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const userId = document.getElementById('userId').value;
+            const title = document.getElementById('title').value;
+            const content = document.getElementById('content').value;
+            const messageDiv = document.getElementById('message');
+
+            try {
+                const response = await fetch(`/api/users/${userId}/posts`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title, content })
+                });
+
+                const result = await response.json();
+                if (response.ok) {
+                    messageDiv.innerText = 'پست با موفقیت منتشر شد!';
+                    messageDiv.className = 'mt-4 text-center text-green-500';
+                    document.getElementById('create-post-form').reset();
+                } else {
+                    messageDiv.innerText = result.error || 'خطایی رخ داد.';
+                    messageDiv.className = 'mt-4 text-center text-red-500';
+                }
+            } catch (error) {
+                messageDiv.innerText = 'خطا در برقراری ارتباط با سرور.';
+                messageDiv.className = 'mt-4 text-center text-red-500';
+            }
+            messageDiv.classList.remove('hidden');
+        });
+
+        loadAuthors();
+    </script>
+</body>
+</html>

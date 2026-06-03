@@ -7,6 +7,7 @@ const PORT = 3000;
 
 
 app.use(express.json());
+app.use(express.static('public'));
 
 //db setupss
 const DB_PATH = path.resolve(__dirname, 'database.sqlite');
@@ -44,7 +45,7 @@ db.serialize(() => {
 
 
 //routes
-app.get('/users', (req, res) => {
+app.get('/api/users', (req, res) => {
     db.all('SELECT * FROM users', [], (err, rows) => {
         if (err) return res.status(500).json({ error: err.message });
         res.json(rows);
@@ -52,7 +53,7 @@ app.get('/users', (req, res) => {
 });
 
 
-app.post('/users', (req, res) => {
+app.post('/api/users', (req, res) => {
     const { name, email } = req.body;
     if (!name || !email) {
         return res.status(400).json({ error: 'required!' });
@@ -70,8 +71,22 @@ app.post('/users', (req, res) => {
     stmt.finalize();
 });
 
+
+app.get('/api/posts', (req, res) => {
+  const query = `
+    SELECT posts.*, users.name as authorName
+    FROM posts
+    JOIN users ON posts.userId = users.id
+    ORDER BY posts.createdAt DESC
+  `;
+  db.all(query, [], (err, rows) => {
+    if (err) return res.status(500).json({ error: err.message });
+    res.json(rows);
+  });
+});
+
  
-app.get('/users/:userId/posts', (req, res) => {
+app.get('/api/users/:userId/posts', (req, res) => {
   const { userId } = req.params;
   db.get('SELECT 1 FROM users WHERE id = ?', [userId], (err, user) => {
     if (err || !user) {
@@ -85,7 +100,7 @@ app.get('/users/:userId/posts', (req, res) => {
 });
 
 
-app.post('/users/:userId/posts', (req, res) => {
+app.post('/api/users/:userId/posts', (req, res) => {
   const { userId } = req.params;
   const { title, content } = req.body;
 
