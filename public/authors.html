@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>وبلاگ ساده - نویسندگان</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@100;400;700&display=swap');
+        body { font-family: 'Vazirmatn', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-100">
+    <nav class="bg-white shadow-lg mb-8">
+        <div class="max-w-6xl mx-auto px-4">
+            <div class="flex justify-between">
+                <div class="flex space-x-7 space-x-reverse">
+                    <a href="/" class="flex items-center py-4 px-2">
+                        <span class="font-semibold text-gray-500 text-lg">وبلاگ ساده</span>
+                    </a>
+                    <div class="hidden md:flex items-center space-x-3 space-x-reverse">
+                        <a href="/" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">صفحه اصلی</a>
+                        <a href="/authors.html" class="py-4 px-2 text-blue-500 border-b-4 border-blue-500 font-semibold">نویسندگان</a>
+                        <a href="/create-user.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">ثبت‌نام کاربر</a>
+                        <a href="/create-post.html" class="py-4 px-2 text-gray-500 font-semibold hover:text-blue-500 transition duration-300">پست جدید</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="max-w-4xl mx-auto px-4">
+        <h1 class="text-3xl font-bold mb-8 text-center text-gray-800">لیست نویسندگان</h1>
+        <div id="authors-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <!-- Authors will be loaded here -->
+            <p class="text-center text-gray-600 col-span-full">در حال بارگذاری...</p>
+        </div>
+    </div>
+
+    <script>
+        async function fetchAuthors() {
+            try {
+                const response = await fetch('/api/users');
+                const users = await response.json();
+                const container = document.getElementById('authors-container');
+                container.innerHTML = '';
+
+                if (users.length === 0) {
+                    container.innerHTML = '<p class="text-center text-gray-600 col-span-full">هیچ نویسنده‌ای یافت نشد.</p>';
+                    return;
+                }
+
+                users.forEach(user => {
+                    const userElement = document.createElement('a');
+                    userElement.href = `/user-posts.html?userId=${user.id}`;
+                    userElement.className = 'bg-white p-6 rounded-lg shadow-md hover:shadow-xl transition duration-300 block text-center';
+                    userElement.innerHTML = `
+                        <div class="w-20 h-20 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl text-blue-600 font-bold">${user.name.charAt(0)}</span>
+                        </div>
+                        <h2 class="text-xl font-bold mb-2 text-gray-800">${user.name}</h2>
+                        <p class="text-gray-500 text-sm">${user.email}</p>
+                    `;
+                    container.appendChild(userElement);
+                });
+            } catch (error) {
+                console.error('Error fetching authors:', error);
+                document.getElementById('authors-container').innerHTML = '<p class="text-center text-red-500 col-span-full">خطا در دریافت اطلاعات.</p>';
+            }
+        }
+        fetchAuthors();
+    </script>
+</body>
+</html>
