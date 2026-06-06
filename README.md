@@ -1,6 +1,6 @@
 # Simple User & Post Blog (Web UI & REST API)
 
-یک پروژه ساده وبلاگ شامل بک‌آند REST API، رابط کاربری وب (Web UI) مدرن و پایگاه داده محلی SQLite.
+یک پروژه وبلاگ شامل بک‌آند REST API، رابط کاربری وب (Web UI) مدرن و پایگاه داده محلی SQLite.
 
 ## Features
 
